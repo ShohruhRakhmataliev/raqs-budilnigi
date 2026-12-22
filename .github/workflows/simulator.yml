@@ -1,6 +1,6 @@
 name: Simulyatorda sinash
 on: [workflow_dispatch, push]
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   sim:
     runs-on: macos-26
@@ -31,3 +31,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots }
+      - name: Natijani "shots" branchiga qo'yish
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir /tmp/out && cp -R shots/. /tmp/out/ && cd /tmp/out
+          git init -q -b shots && git add -A
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Natija ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots

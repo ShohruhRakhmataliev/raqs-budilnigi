@@ -1,6 +1,6 @@
 name: IPA yig‘ish
 on: { push: , workflow_dispatch: }
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   build:
     runs-on: macos-26
@@ -20,3 +20,10 @@ jobs:
           zip -qry RaqsBudilnigi.ipa Payload
       - uses: actions/upload-artifact@v4
         with: { name: RaqsBudilnigi, path: RaqsBudilnigi.ipa }
+      - name: Natijani "build" branchiga qo'yish
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir /tmp/out && cp -R RaqsBudilnigi.ipa /tmp/out/ && cd /tmp/out
+          git init -q -b build && git add -A
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Natija ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" build
