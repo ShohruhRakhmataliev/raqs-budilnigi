@@ -37,6 +37,7 @@ struct HomeView: View {
                 HStack(spacing: 8) { ForEach(s.mission.amounts, id: \.self) { a in chip("\(a)", s.amount == a) { s.amount = a } } }
                 Button("Hozir sinab ko‘rish", action: test).buttonStyle(Big(color: .brick))
                 stats
+                guardHelp
             }.padding(20)
         }.foregroundStyle(Color.ink).background(Color.sun.ignoresSafeArea())
     }
@@ -48,6 +49,25 @@ struct HomeView: View {
             Text(t).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 48)
                 .foregroundStyle(on ? Color.cream : .ink).background(on ? Color.ink : Color.white.opacity(0.45), in: .rect(cornerRadius: 16))
         }.accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private var guardHelp: some View {
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Budilnik jiringlagach, tanlagan ilovalaringiz vazifa tugaguncha sizni shu yerga qaytaradi. Bir marta sozlanadi:")
+                step(1, "Shortcuts → Automation → + → App ni tanlang.")
+                step(2, "Choose ni bosib, yopilishi kerak ilovalarni belgilang: Instagram, Telegram, YouTube, Safari…")
+                step(3, "Is Opened va Run Immediately ni belgilang, Next ni bosing.")
+                step(4, "Qidiruvga “Raqs budilnigi” yozing va “Topshiriqni tekshirish” ni tanlang.")
+                Text("Telefon va Xabarlar’ni belgilamang: kerak bo‘lsa, qo‘ng‘iroq qila olishingiz lozim.").bold()
+                Button("Shortcuts’ni ochish") { if let u = URL(string: "shortcuts://") { UIApplication.shared.open(u) } }.buttonStyle(Big(color: .ink))
+            }.font(.subheadline).padding(.top, 12)
+        } label: { Text("Boshqa ilovalarni yopib turish").font(.headline) }
+        .padding(18).background(Color.cream, in: .rect(cornerRadius: 28))
+    }
+
+    private func step(_ n: Int, _ t: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) { Text("\(n)").bold().foregroundStyle(Color.brick); Text(t) }
     }
 
     private var stats: some View {

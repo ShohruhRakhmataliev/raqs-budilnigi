@@ -30,9 +30,19 @@ enum Disk {
         set { save(Array(newValue.suffix(400)), "wakes") }
     }
     /// Set when the alarm is stopped, cleared only when the task is finished.
+    /// It lapses after an hour, so a fault can never keep other apps closed for good.
     static var pending: Bool {
-        get { d.bool(forKey: "pending") }
-        set { d.set(newValue, forKey: "pending") }
+        get {
+            guard d.bool(forKey: "pending") else { return false }
+            guard let since = d.object(forKey: "pendingSince") as? Date else { d.set(Date.now, forKey: "pendingSince"); return true }
+            if Date.now.timeIntervalSince(since) < 3600 { return true }
+            pending = false
+            return false
+        }
+        set {
+            if !newValue { d.removeObject(forKey: "pendingSince") } else if d.object(forKey: "pendingSince") == nil { d.set(Date.now, forKey: "pendingSince") }
+            d.set(newValue, forKey: "pending")
+        }
     }
     static var mainID: UUID? {
         get { d.string(forKey: "main").flatMap(UUID.init) }

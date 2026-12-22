@@ -35,6 +35,7 @@ struct RootView: View {
     @State private var note = ""
     @State private var failed = false
     @State private var job: Task<Void, Never>?
+    @State private var queue: Task<Void, Never>?
     enum Run: String, Identifiable { case real, test; var id: String { rawValue } }
 
     var body: some View {
@@ -44,9 +45,9 @@ struct RootView: View {
                 guard old.on || new.on else { return }
                 // Wait until the wheel settles, so only the last choice is scheduled.
                 job?.cancel()
-                job = Task { try? await Task.sleep(for: .milliseconds(500)); if !Task.isCancelled { await apply(new) } }
+                job = Task { try? await Task.sleep(for: .milliseconds(500)); if !Task.isCancelled { inOrder { await apply(new) } } }
             }
-            .onChange(of: phase) { if phase == .active { check() } }
+            .onChange(of: phase) { if phase == .active { check() } else if phase == .background { left() } }
             .onReceive(NotificationCenter.default.publisher(for: .missionPending)) { _ in check() }
             .onAppear(perform: check)
             .fullScreenCover(item: $mission) { run in
@@ -59,9 +60,26 @@ struct RootView: View {
         if Alarms.ringing { Disk.pending = true }
         guard Disk.pending else { return }
         Alarms.silence()
-        guard mission != .real else { return }
-        mission = .real
-        Task { await Alarms.backups(from: .now.addingTimeInterval(60), s) }
+        if mission != .real { mission = .real }
+        let now = s
+        inOrder { await Alarms.backups(from: .now.addingTimeInterval(60), now) }
+    }
+
+    /// Left the app with the task unfinished: ring again in 20 seconds.
+    private func left() {
+        guard mission == .real, Disk.pending else { return }
+        let now = s
+        let id = UIApplication.shared.beginBackgroundTask()
+        inOrder {
+            await Alarms.backups(from: .now.addingTimeInterval(-100), now)
+            UIApplication.shared.endBackgroundTask(id)
+        }
+    }
+
+    /// Alarm changes run one after another, so an older one can't undo a newer one.
+    private func inOrder(_ work: @escaping @MainActor () async -> Void) {
+        let before = queue
+        queue = Task { @MainActor in await before?.value; await work() }
     }
 
     private func done(_ run: Run, _ ok: Bool) {
@@ -69,8 +87,10 @@ struct RootView: View {
         guard run == .real else { return }
         Disk.pending = false
         if ok { wakes.append(Wake(date: .now)); Disk.wakes = wakes }
-        Alarms.cancelBackups()
-        if s.days.isEmpty { s.on = false } else { Task { await apply(s) } }
+        inOrder {
+            Alarms.cancelBackups()
+            if s.days.isEmpty { s.on = false } else { await apply(s) }
+        }
     }
 
     private func apply(_ new: Settings) async {

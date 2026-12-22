@@ -4,8 +4,8 @@ options:
   deploymentTarget: { iOS: "26.0" }
 settings:
   SWIFT_VERSION: "5.0"
-  MARKETING_VERSION: "1.0"
-  CURRENT_PROJECT_VERSION: "1"
+  MARKETING_VERSION: "1.1"
+  CURRENT_PROJECT_VERSION: "2"
 targets:
   RaqsBudilnigi:
     type: application

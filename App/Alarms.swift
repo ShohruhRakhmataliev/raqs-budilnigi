@@ -19,6 +19,22 @@ struct OpenMissionIntent: LiveActivityIntent {
     }
 }
 
+/// Used by a Shortcuts automation ("when Instagram, Telegram… is opened"):
+/// does nothing on a normal day, and brings this app forward while a task is unfinished.
+struct GuardIntent: AppIntent {
+    static var title: LocalizedStringResource = "Topshiriqni tekshirish"
+    static var description = IntentDescription("Budilnik topshirig‘i tugamagan bo‘lsa, Raqs budilnigini ochadi.")
+    static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
+    init() {}
+    func perform() async throws -> some IntentResult {
+        if Alarms.ringing { Disk.pending = true }
+        guard Disk.pending else { return .result() }
+        try await continueInForeground(alwaysConfirm: false)
+        await MainActor.run { NotificationCenter.default.post(name: .missionPending, object: nil) }
+        return .result()
+    }
+}
+
 enum Alarms {
     static let sound = "qongiroq.wav"
 
