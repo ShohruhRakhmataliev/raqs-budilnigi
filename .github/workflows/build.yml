@@ -1,0 +1,22 @@
+name: IPA yig‘ish
+on: { push: , workflow_dispatch: }
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - name: Yig‘ish
+        run: |
+          set -o pipefail
+          xcodebuild -project RaqsBudilnigi.xcodeproj -scheme RaqsBudilnigi -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tee build.log
+      - name: IPA qilish
+        run: |
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/RaqsBudilnigi.app Payload/
+          zip -qry RaqsBudilnigi.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: RaqsBudilnigi, path: RaqsBudilnigi.ipa }

@@ -1,0 +1,27 @@
+name: RaqsBudilnigi
+options:
+  bundleIdPrefix: uz.shohruh
+  deploymentTarget: { iOS: "26.0" }
+settings:
+  SWIFT_VERSION: "5.0"
+  MARKETING_VERSION: "1.0"
+  CURRENT_PROJECT_VERSION: "1"
+targets:
+  RaqsBudilnigi:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: uz.shohruh.raqsbudilnigi
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Raqs budilnigi
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSAlarmKitUsageDescription: Belgilangan vaqtda sizni uyg‘otish uchun.
+        NSCameraUsageDescription: Raqs va mashqlaringizni sanash uchun. Tasvir telefondan chiqmaydi va saqlanmaydi.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
